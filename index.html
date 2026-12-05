@@ -145,6 +145,7 @@ var fm=function(v){return 'S/ '+(v%1?v.toFixed(2):v)};
 try{var sv=JSON.parse(localStorage.getItem('alf')||'{}');S=sv.S||{};K=sv.K||[]}catch(e){}
 Object.keys(S).forEach(function(k){if(!F.some(function(f){return f.id==k}))delete S[k]});K=K.filter(function(k){return P[k.t]&&Object.keys(k.i).every(function(x){return F.some(function(f){return f.id==x})})});
 function pp(k){var p=P[k.t],t=p.p;if(p.sur)Object.keys(k.i).forEach(function(x){t+=(p.sur[x]||0)*k.i[x]});return t}
+function hint(x){var m=String(x&&x.message||x);if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'no hay conexión con el registro de pedidos (revisa la URL de Apps Script y que el acceso sea Cualquier persona)';if(/Unexpected token|JSON/i.test(m))return 'el registro respondió algo inesperado (publica una Nueva versión en Apps Script)';return m.replace(/</g,'&lt;').slice(0,220)}
 function pd(k){return P[k.t].inc||Object.keys(k.i).map(function(x){return k.i[x]+' × '+nm(x)}).join(', ')}
 function save(){try{localStorage.setItem('alf',JSON.stringify({S:S,K:K}))}catch(e){}}
 var DI=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],ES=-1;
@@ -196,7 +197,7 @@ function fin(){$('tn').textContent=nombre;$('tt').textContent=fm(tt);$('te').tex
 if(!SCRIPT_URL){window.open(wl,'_blank','noopener');fin();return}
 b.disabled=true;b.textContent='Enviando…';
 fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(ped)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'respuesta inválida');fin()})
-.catch(function(x){console.error('Pedido no registrado:',x);er.innerHTML='No pudimos registrar tu pedido. Escríbenos por <a href="'+wl+'" target="_blank" rel="noopener" style="color:var(--br)">WhatsApp</a> y lo anotamos a mano.<br><small style="font-weight:400">Detalle: '+String(x&&x.message||x).replace(/</g,'&lt;').slice(0,160)+'</small>'}).finally(function(){b.textContent='Enviar pedido';render()})}
+.catch(function(x){console.error('Pedido no registrado:',x);er.innerHTML='No pudimos registrar tu pedido. Escríbenos por <a href="'+wl+'" target="_blank" rel="noopener" style="color:var(--br)">WhatsApp</a> y lo anotamos a mano.<br><small style="font-weight:400">Detalle: '+hint(x)+'</small>'}).finally(function(){b.textContent='Enviar pedido';render()})}
 render();
 
 /* ===== mejoras interactivas ===== */
